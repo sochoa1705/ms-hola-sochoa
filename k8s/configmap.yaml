@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: ms-hola-sochoa-config
+  namespace: saomgp0517-dev
+data:
+  APP_NAME: "ms-hola-sochoa"
+  APP_ENV: "development"
+  CHAO_URL: "http://ms-chao-sochoa:8000"

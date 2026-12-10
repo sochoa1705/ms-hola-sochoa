@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: ms-hola-sochoa
+  namespace: saomgp0517-dev
+spec:
+  type: ClusterIP
+  selector:
+    app: ms-hola-sochoa
+  ports:
+    - port: 8000
+      targetPort: 8000
+      protocol: TCP

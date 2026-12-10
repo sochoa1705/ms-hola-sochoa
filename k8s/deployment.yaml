@@ -1,0 +1,38 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ms-hola-sochoa
+  namespace: saomgp0517-dev
+spec:
+  replicas: 5
+  selector:
+    matchLabels:
+      app: ms-hola-sochoa
+  template:
+    metadata:
+      labels:
+        app: mi-segunda-app
+    spec:
+      containers:
+        - name: mi-segunda-app
+          image: sochoa13/mi-segunda-imagen:48200089589-1
+          envFrom:
+            - configMapRef:
+                name: ms-hola-sochoa-config
+          resources:
+            requests:
+              cpu: "500m"
+              memory: "1G"
+            limits:
+              cpu: "1000m"
+              memory: "2G"
+          ports:
+            - containerPort: 8000
+          livenessProbe:
+            httpGet:
+              path: /live
+              port: 8000
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            timeoutSeconds: 2
+            failureThreshold: 3
