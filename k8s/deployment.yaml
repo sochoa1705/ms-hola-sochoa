@@ -21,11 +21,11 @@ spec:
                 name: ms-hola-sochoa-config
           resources:
             requests:
-              cpu: "500m"
-              memory: "1G"
+              cpu: "50m"
+              memory: "64Mi"
             limits:
-              cpu: "1000m"
-              memory: "2G"
+              cpu: "50m"
+              memory: "64Mi"
           ports:
             - containerPort: 8000
           livenessProbe:
