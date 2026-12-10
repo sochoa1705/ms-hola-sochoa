@@ -1,4 +1,4 @@
-name: Build and publish ms-hola
+name: Build and deploy ms-hola
 
 on:
   push:
@@ -45,3 +45,40 @@ jobs:
           name: ms-hola-manifests-${{ github.sha }}
           path: ${{ runner.temp }}/manifests/
           if-no-files-found: error
+
+  deploy:
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    concurrency:
+      group: deploy-ms-hola-sochoa-main
+      cancel-in-progress: false
+    env:
+      OPENSHIFT_NAMESPACE: ${{ secrets.OPENSHIFT_NAMESPACE }}
+    steps:
+      - name: Download manifests from this build
+        uses: actions/download-artifact@v4
+        with:
+          name: ms-hola-manifests-${{ github.sha }}
+          path: manifests
+      - name: Install OpenShift CLI
+        uses: redhat-actions/openshift-tools-installer@v3
+        with:
+          oc: "4"
+      - name: Deploy the published image
+        env:
+          OPENSHIFT_SERVER: ${{ secrets.OPENSHIFT_SERVER }}
+          OPENSHIFT_TOKEN: ${{ secrets.OPENSHIFT_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          head_sha=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq '.object.sha')
+          if [[ "$head_sha" != "$GITHUB_SHA" ]]; then
+            echo "Skipping superseded commit $GITHUB_SHA"
+            exit 0
+          fi
+          : "${OPENSHIFT_SERVER:?}" "${OPENSHIFT_TOKEN:?}" "${OPENSHIFT_NAMESPACE:?}"
+          export KUBECONFIG="$RUNNER_TEMP/openshift-config"
+          trap 'rm -f "$KUBECONFIG"' EXIT
+          oc login "$OPENSHIFT_SERVER" --token="$OPENSHIFT_TOKEN"
+          oc -n "$OPENSHIFT_NAMESPACE" apply -f manifests/
+          oc -n "$OPENSHIFT_NAMESPACE" rollout status deployment/ms-hola-sochoa --timeout=5m
