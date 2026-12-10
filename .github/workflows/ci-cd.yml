@@ -54,7 +54,7 @@ jobs:
       group: deploy-ms-hola-sochoa-main
       cancel-in-progress: false
     env:
-      OPENSHIFT_NAMESPACE: ${{ secrets.OPENSHIFT_NAMESPACE }}
+      OPENSHIFT_NAMESPACE: ${{ vars.OPENSHIFT_NAMESPACE || secrets.OPENSHIFT_NAMESPACE }}
     steps:
       - name: Download manifests from this build
         uses: actions/download-artifact@v4
@@ -67,7 +67,7 @@ jobs:
           oc: "4"
       - name: Deploy the published image
         env:
-          OPENSHIFT_SERVER: ${{ secrets.OPENSHIFT_SERVER }}
+          OPENSHIFT_SERVER: ${{ vars.OPENSHIFT_SERVER || secrets.OPENSHIFT_SERVER }}
           OPENSHIFT_TOKEN: ${{ secrets.OPENSHIFT_TOKEN }}
           GH_TOKEN: ${{ github.token }}
         run: |
