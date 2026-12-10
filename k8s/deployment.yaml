@@ -11,11 +11,11 @@ spec:
   template:
     metadata:
       labels:
-        app: mi-segunda-app
+        app: ms-hola-sochoa
     spec:
       containers:
-        - name: mi-segunda-app
-          image: sochoa13/mi-segunda-imagen:48200089589-1
+        - name: ms-hola-sochoa
+          image: "${PUBLISHED_IMAGE}"
           envFrom:
             - configMapRef:
                 name: ms-hola-sochoa-config
